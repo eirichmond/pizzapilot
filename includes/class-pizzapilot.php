@@ -142,6 +142,11 @@ class Pizzapilot {
 		 */
 		require_once PIZZAPILOT_PLUGIN_DIR . 'includes/class-pizzapilot-blocks.php';
 
+		/**
+		 * The class that shows the delivery details in emails and on order pages.
+		 */
+		require_once PIZZAPILOT_PLUGIN_DIR . 'includes/class-pizzapilot-order-display.php';
+
 		$this->loader = new Pizzapilot_Loader();
 	}
 
@@ -242,6 +247,15 @@ class Pizzapilot {
 
 		// Handle order status changes (cancellations, refunds)
 		$this->loader->add_action( 'woocommerce_order_status_changed', $plugin_public, 'pizzapilot_handle_order_status_change', 10, 4 );
+
+		// Show the delivery method and time in emails and on order pages. The labels
+		// go in before WooCommerce lists the checkout fields (30), and before Pro (29).
+		$order_display = new Pizzapilot_Order_Display();
+		$this->loader->add_action( 'woocommerce_email_customer_details', $order_display, 'label_slot_in_emails', 28, 1 );
+		$this->loader->add_action( 'woocommerce_email_customer_details', $order_display, 'render_in_emails', 30, 3 );
+		$this->loader->add_action( 'template_redirect', $order_display, 'label_slot_on_order_pages', 5 );
+		$this->loader->add_action( 'woocommerce_order_details_after_customer_details', $order_display, 'render_on_order_pages' );
+		$this->loader->add_filter( 'render_block_woocommerce/order-confirmation-additional-fields-wrapper', $order_display, 'render_in_confirmation_block' );
 
 		// Initialize delivery radius checker
 		new Pizzapilot_Delivery_Checker();

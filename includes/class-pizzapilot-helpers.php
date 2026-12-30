@@ -86,4 +86,26 @@ class Pizzapilot_Helpers {
 
 		return (string) $delivery_type;
 	}
+
+	/**
+	 * Get an order's delivery slot as text.
+	 *
+	 * Uses the label the customer chose at checkout. Orders without one get the
+	 * slot's start in the site's own date and time formats.
+	 *
+	 * @since    1.2.7
+	 * @param    WC_Order $order The order.
+	 * @return   string          Empty when the order has no slot.
+	 */
+	public static function get_order_delivery_time_label( $order ) {
+		$label = (string) $order->get_meta( '_pizzapilot_delivery_time_formatted', true );
+
+		if ( '' !== $label ) {
+			return $label;
+		}
+
+		$delivery_time = self::get_order_delivery_time( $order );
+
+		return $delivery_time ? (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $delivery_time ) : '';
+	}
 }
