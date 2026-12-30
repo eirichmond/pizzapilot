@@ -137,7 +137,7 @@ class Pizzapilot_Settings {
 			array(
 				'id'      => 'pizzapilot-help-advanced',
 				'title'   => __( 'Advanced', 'pizzapilot' ),
-				'content' => '<p>' . __( 'The Advanced tab shows features that can be unlocked with PizzaPilot Pro, including future date ordering, slot capacity limits, recurring slot templates, and interactive delivery maps.', 'pizzapilot' ) . '</p>',
+				'content' => '<p>' . __( 'The Advanced tab shows features that can be unlocked with PizzaPilot Pro, including future date ordering, slot capacity limits, and interactive delivery maps.', 'pizzapilot' ) . '</p>',
 			)
 		);
 
@@ -401,14 +401,6 @@ class Pizzapilot_Settings {
 				'pizzapilot_slot_capacity_pro',
 				esc_html__( 'Slot Capacity Limits', 'pizzapilot' ),
 				array( $this, 'pro_slot_capacity_callback' ),
-				'pizzapilot-settings-advanced',
-				'pizzapilot_advanced'
-			);
-
-			add_settings_field(
-				'pizzapilot_recurring_slots_pro',
-				esc_html__( 'Auto-Generated Recurring Slots', 'pizzapilot' ),
-				array( $this, 'pro_recurring_slots_callback' ),
 				'pizzapilot-settings-advanced',
 				'pizzapilot_advanced'
 			);
@@ -725,7 +717,7 @@ class Pizzapilot_Settings {
 			echo '<span class="pizzapilot-pro-tooltip">';
 			echo esc_html__( 'Pro: Custom time slots', 'pizzapilot' );
 			echo '<span class="pizzapilot-tooltip-text">';
-			echo esc_html__( 'With PizzaPilot Pro, create individual time slots with custom durations, day-specific schedules, and auto-recurring patterns.', 'pizzapilot' );
+			echo esc_html__( 'With PizzaPilot Pro, create time slots for each date, with your own start times and slot lengths.', 'pizzapilot' );
 			echo '</span></span> ';
 			echo wp_kses_post( $upgrade_message );
 			echo '</p>';
@@ -754,7 +746,7 @@ class Pizzapilot_Settings {
 			echo '<span class="pizzapilot-pro-tooltip">';
 			echo esc_html__( 'Pro: Custom time slots', 'pizzapilot' );
 			echo '<span class="pizzapilot-tooltip-text">';
-			echo esc_html__( 'With PizzaPilot Pro, create individual time slots with custom durations, day-specific schedules, and auto-recurring patterns.', 'pizzapilot' );
+			echo esc_html__( 'With PizzaPilot Pro, create time slots for each date, with your own start times and slot lengths.', 'pizzapilot' );
 			echo '</span></span> ';
 			echo wp_kses_post( $upgrade_message );
 			echo '</p>';
@@ -823,20 +815,7 @@ class Pizzapilot_Settings {
 	public function pro_slot_capacity_callback() {
 		$this->render_pro_feature_preview(
 			__( 'Set maximum orders or pizza quantities per time slot.', 'pizzapilot' ),
-			__( 'Slots auto-lock when capacity is reached. Separate limits for delivery vs collection.', 'pizzapilot' )
-		);
-	}
-
-	/**
-	 * Callback to render the Recurring Slots Pro feature description.
-	 *
-	 * @since    1.1.0
-	 * @return   void
-	 */
-	public function pro_recurring_slots_callback() {
-		$this->render_pro_feature_preview(
-			__( 'Define slot templates that auto-generate on a schedule.', 'pizzapilot' ),
-			__( 'Create recurring patterns like "Every Friday 5-8pm" with day-specific variations.', 'pizzapilot' )
+			__( 'Full slots are no longer offered at checkout.', 'pizzapilot' )
 		);
 	}
 

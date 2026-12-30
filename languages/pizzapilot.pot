@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T14:03:38+00:00\n"
+"POT-Creation-Date: 2026-12-30T15:27:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pizzapilot\n"
@@ -62,7 +62,7 @@ msgstr ""
 #: admin/class-pizzapilot-admin.php:300
 #: admin/class-pizzapilot-pro-teasers.php:77
 #: admin/class-pizzapilot-pro-teasers.php:78
-#: settings/class-pizzapilot-settings.php:812
+#: settings/class-pizzapilot-settings.php:804
 msgid "Upgrade to Pro"
 msgstr ""
 
@@ -214,7 +214,7 @@ msgid "Same-day only"
 msgstr ""
 
 #: admin/class-pizzapilot-pro-teasers.php:177
-msgid "Future dates, auto-generation, recurring"
+msgid "Today and the next six days, with slots you create in bulk"
 msgstr ""
 
 #: admin/class-pizzapilot-pro-teasers.php:180
@@ -240,7 +240,7 @@ msgid "Single postcode, fixed radius"
 msgstr ""
 
 #: admin/class-pizzapilot-pro-teasers.php:187
-msgid "Multiple origins, variable radii, overrides"
+msgid "Measured from the pin the customer places on the map"
 msgstr ""
 
 #: admin/class-pizzapilot-pro-teasers.php:190
@@ -281,14 +281,6 @@ msgstr ""
 
 #: admin/class-pizzapilot-pro-teasers.php:207
 msgid "Delivery interface with maps and navigation"
-msgstr ""
-
-#: admin/class-pizzapilot-pro-teasers.php:210
-msgid "Notifications"
-msgstr ""
-
-#: admin/class-pizzapilot-pro-teasers.php:212
-msgid "SMS and email order updates"
 msgstr ""
 
 #: blocks/delivery-checker/render.php:39
@@ -541,7 +533,7 @@ msgid "Advanced"
 msgstr ""
 
 #: settings/class-pizzapilot-settings.php:140
-msgid "The Advanced tab shows features that can be unlocked with PizzaPilot Pro, including future date ordering, slot capacity limits, recurring slot templates, and interactive delivery maps."
+msgid "The Advanced tab shows features that can be unlocked with PizzaPilot Pro, including future date ordering, slot capacity limits, and interactive delivery maps."
 msgstr ""
 
 #: settings/class-pizzapilot-settings.php:145
@@ -593,118 +585,106 @@ msgid "Slot Capacity Limits"
 msgstr ""
 
 #: settings/class-pizzapilot-settings.php:410
-msgid "Auto-Generated Recurring Slots"
-msgstr ""
-
-#: settings/class-pizzapilot-settings.php:418
 msgid "Interactive Delivery Maps"
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:578
+#: settings/class-pizzapilot-settings.php:570
 msgid "Configure the general settings for PizzaPilot."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:590
+#: settings/class-pizzapilot-settings.php:582
 msgid "Configure delivery-related settings."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:602
+#: settings/class-pizzapilot-settings.php:594
 msgid "Configure advanced settings and pro features."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:619
+#: settings/class-pizzapilot-settings.php:611
 msgid "With only one on offer, customers are not asked to choose at checkout. Collection only also leaves out shipping addresses and shipping fees. Existing orders are not changed."
 msgstr ""
 
 #. translators: %s: an example delivery slot in the saved formats.
-#: settings/class-pizzapilot-settings.php:645
+#: settings/class-pizzapilot-settings.php:637
 #, php-format
 msgid "With the saved formats, a slot looks like this: %s"
 msgstr ""
 
 #. translators: 1: opening link tag, 2: closing link tag.
-#: settings/class-pizzapilot-settings.php:650
+#: settings/class-pizzapilot-settings.php:642
 #, php-format
 msgid "Leave both blank to use the formats in %1$sSettings &gt; General%2$s."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:676
+#: settings/class-pizzapilot-settings.php:668
 msgid "Enter the delivery from postcode."
 msgstr ""
 
 #. translators: %s: unit of measurement (km or miles)
-#: settings/class-pizzapilot-settings.php:688
+#: settings/class-pizzapilot-settings.php:680
 #, php-format
 msgid "Enter the delivery radius (%s)."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:699
+#: settings/class-pizzapilot-settings.php:691
 msgid "Kilometers"
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:700
+#: settings/class-pizzapilot-settings.php:692
 msgid "Miles"
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:702
+#: settings/class-pizzapilot-settings.php:694
 msgid "Select the unit for delivery radius."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:722
+#: settings/class-pizzapilot-settings.php:714
 msgid "Enter the delivery start time."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:726
-#: settings/class-pizzapilot-settings.php:755
+#: settings/class-pizzapilot-settings.php:718
+#: settings/class-pizzapilot-settings.php:747
 msgid "Pro: Custom time slots"
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:728
-#: settings/class-pizzapilot-settings.php:757
-msgid "With PizzaPilot Pro, create individual time slots with custom durations, day-specific schedules, and auto-recurring patterns."
+#: settings/class-pizzapilot-settings.php:720
+#: settings/class-pizzapilot-settings.php:749
+msgid "With PizzaPilot Pro, create time slots for each date, with your own start times and slot lengths."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:751
+#: settings/class-pizzapilot-settings.php:743
 msgid "Enter the delivery end time."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:777
+#: settings/class-pizzapilot-settings.php:769
 msgid "Only allow same-day delivery orders."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:778
+#: settings/class-pizzapilot-settings.php:770
 msgid "Note: Changing this setting will require saving and refreshing the page to show/hide slot countdown options."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:783
+#: settings/class-pizzapilot-settings.php:775
 msgid "Orders are taken for today only. Future-date ordering is available in PizzaPilot Pro."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:804
+#: settings/class-pizzapilot-settings.php:796
 msgid "PRO"
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:825
+#: settings/class-pizzapilot-settings.php:817
 msgid "Set maximum orders or pizza quantities per time slot."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:826
-msgid "Slots auto-lock when capacity is reached. Separate limits for delivery vs collection."
+#: settings/class-pizzapilot-settings.php:818
+msgid "Full slots are no longer offered at checkout."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:838
-msgid "Define slot templates that auto-generate on a schedule."
-msgstr ""
-
-#: settings/class-pizzapilot-settings.php:839
-msgid "Create recurring patterns like \"Every Friday 5-8pm\" with day-specific variations."
-msgstr ""
-
-#: settings/class-pizzapilot-settings.php:851
+#: settings/class-pizzapilot-settings.php:830
 msgid "Interactive Mapbox maps on checkout and admin pages."
 msgstr ""
 
-#: settings/class-pizzapilot-settings.php:852
+#: settings/class-pizzapilot-settings.php:831
 msgid "Customers pin their location on a map. Supports What3Words for precise delivery."
 msgstr ""
 

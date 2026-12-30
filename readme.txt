@@ -24,7 +24,7 @@ PizzaPilot helps local pizzerias manage delivery and collection orders through W
 
 PizzaPilot uses the WooCommerce Additional Checkout Fields API for seamless integration with the checkout flow.
 
-**PizzaPilot Pro** extends the free version with future date ordering, slot capacity limits, recurring slot templates, interactive Mapbox delivery maps with What3Words, drag-and-drop kitchen UI, and more. [Learn more](https://pizzapilotpro.com/downloads/pizzapilotpro/).
+**PizzaPilot Pro** extends the free version with ordering up to six days ahead, slot capacity limits, a checkout map pin with What3Words, a drag-and-drop kitchen board and a Deliveries page for drivers. [Learn more](https://pizzapilotpro.com/downloads/pizzapilotpro/).
 
 == External Services ==
 
@@ -93,6 +93,7 @@ Yes. PizzaPilot declares HPOS compatibility and uses WooCommerce order methods f
 * Changed: the message for postcodes outside the delivery area now names the option as it appears at checkout ("Collect"), and no longer shows stray `&quot;` characters on the Checkout block.
 * Removed: the Enable PizzaPilot tick box, which had no effect. To switch PizzaPilot off, deactivate the plugin.
 * New: `pizzapilot_slot_label` and `pizzapilot_slot_end` filters.
+* Changed: the readme, settings and Upgrade to Pro page now list only the features PizzaPilot Pro has today.
 
 = 1.2.7 =
 * Fixed: orders placed on the classic (shortcode) checkout did not show the delivery option or time in order emails, on the order confirmation page or under My Account. They now appear in all three, for existing orders too.
