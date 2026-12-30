@@ -3,7 +3,7 @@ Contributors: erichmond
 Tags: woocommerce, delivery, time slots, pizza, ordering
 Requires at least: 6.3
 Tested up to: 7.1
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -86,6 +86,10 @@ Yes. PizzaPilot declares HPOS compatibility and uses WooCommerce order methods f
 
 == Changelog ==
 
+= 1.2.7 =
+* Fixed: orders placed on the classic (shortcode) checkout did not show the delivery option or time in order emails, on the order confirmation page or under My Account. They now appear in all three, for existing orders too.
+* Fixed: for orders placed on the Checkout block, emails and order pages showed the delivery time as a number once the slot was no longer on offer. They now show the time the customer chose.
+
 = 1.2.6 =
 * Changed: PizzaPilot now requires PHP 8.2 or higher. PHP 8.1 and older no longer receive security updates. Sites on an older PHP version stay on 1.2.5 until the host's PHP is upgraded.
 
@@ -138,6 +142,9 @@ Yes. PizzaPilot declares HPOS compatibility and uses WooCommerce order methods f
 * WooCommerce block and classic checkout support
 
 == Upgrade Notice ==
+
+= 1.2.7 =
+Order emails now always show the delivery option and time, including for classic checkout orders.
 
 = 1.2.6 =
 Requires PHP 8.2 or higher. Check your host's PHP version before updating.
