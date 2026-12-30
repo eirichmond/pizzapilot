@@ -42,7 +42,9 @@ class Pizzapilot_Activator {
 		}
 
 		self::create_tables();
+		Pizzapilot_Slot_Format::keep_original_on_upgrade();
 		self::set_default_options();
+		update_option( 'pizzapilot_version', PIZZAPILOT_VERSION );
 
 		// Set activation flag for welcome notice.
 		set_transient( 'pizzapilot_activation_notice', true, 30 );
@@ -93,7 +95,7 @@ class Pizzapilot_Activator {
 		if ( false === get_option( 'pizzapilot_general_settings' ) ) {
 			update_option(
 				'pizzapilot_general_settings',
-				array( 'enabled' => true )
+				array( 'fulfilment_mode' => 'both' )
 			);
 		}
 

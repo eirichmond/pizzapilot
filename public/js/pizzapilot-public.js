@@ -36,7 +36,8 @@
 
 		// Get current delivery type
 		function getCurrentDeliveryType() {
-			return $('select[name="pizzapilot/delivery-type"]').val();
+			// No field to read when the shop only delivers or only takes collections.
+			return (window.pizzapilotPublic && window.pizzapilotPublic.onlyType) || $('select[name="pizzapilot/delivery-type"]').val();
 		}
 
 		// Check postcode via the shared API helper (pizzapilot-postcode-api.js).

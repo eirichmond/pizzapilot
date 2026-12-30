@@ -207,7 +207,7 @@ class PizzaPilot_Kitchen {
 		if ( ! empty( $orders ) ) {
 			$delivery_time = Pizzapilot_Helpers::get_order_delivery_time( reset( $orders ) );
 			if ( $delivery_time ) {
-				$slot_date = wp_date( 'D jS M', $delivery_time );
+				$slot_date = Pizzapilot_Slot_Format::date( $delivery_time, 'kitchen' );
 			}
 		}
 
@@ -268,7 +268,7 @@ class PizzaPilot_Kitchen {
 		echo '</h3>';
 		if ( ! empty( $delivery_type ) ) {
 			echo '<span class="pizzapilot-delivery-type pizzapilot-delivery-type--' . esc_attr( $delivery_type ) . '">';
-			echo esc_html( ucfirst( $delivery_type ) );
+			echo esc_html( Pizzapilot_Fulfilment::type_label( $delivery_type ) );
 			echo '</span>';
 		}
 		echo '</div>';
@@ -528,10 +528,7 @@ class PizzaPilot_Kitchen {
 			$slot_datetime = new DateTime( '@' . $delivery_time );
 			$slot_datetime->setTimezone( $timezone );
 
-			$end_datetime = clone $slot_datetime;
-			$end_datetime->modify( '+30 minutes' );
-
-			$slot_label = $slot_datetime->format( 'g:i A' ) . ' - ' . $end_datetime->format( 'g:i A' );
+			$slot_label = Pizzapilot_Slot_Format::times( $delivery_time, Pizzapilot_Helpers::get_order_delivery_end( $order ), 'kitchen' );
 
 			// Key groups by the full slot start (date + time) so identical
 			// times on different dates do not collapse into one group.

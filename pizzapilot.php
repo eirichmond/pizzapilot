@@ -16,7 +16,7 @@
  * Plugin Name:       PizzaPilot
  * Plugin URI:        https://pizzapilotpro.com
  * Description:       PizzaPilot is designed to help small pizzerias set up time slot-based ordering and delivery radius checks within WooCommerce. It includes a basic frontend and backend interface for order management during kitchen hours
- * Version:           1.2.7
+ * Version:           1.3.0
  * Requires at least: 6.3
  * Requires PHP:      8.2
  * Requires Plugins:  woocommerce
@@ -40,7 +40,7 @@ if ( ! defined( 'WPINC' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'PIZZAPILOT_VERSION', '1.2.7' );
+define( 'PIZZAPILOT_VERSION', '1.3.0' );
 define( 'PIZZAPILOT_NAME', 'PizzaPilot' );
 define( 'PIZZAPILOT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PIZZAPILOT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -124,6 +124,11 @@ add_action(
 );
 
 require PIZZAPILOT_PLUGIN_DIR . 'includes/class-pizzapilot-helpers.php';
+require PIZZAPILOT_PLUGIN_DIR . 'includes/class-pizzapilot-slot-format.php';
+require PIZZAPILOT_PLUGIN_DIR . 'includes/class-pizzapilot-fulfilment.php';
+
+// Updating a plugin does not run its activation hook, so check on load too.
+add_action( 'plugins_loaded', array( 'Pizzapilot_Slot_Format', 'keep_original_on_upgrade' ), 1 );
 
 /**
  * The core plugin class that is used to define internationalization,

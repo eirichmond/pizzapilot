@@ -233,6 +233,12 @@ class Pizzapilot {
 		// Register checkout fields
 		$this->loader->add_action( 'woocommerce_init', $plugin_public, 'pizzapilot_register_checkout_fields' );
 
+		// Shops that only deliver, or only take collections: set the type before anything reads it
+		$fulfilment = new Pizzapilot_Fulfilment();
+		$this->loader->add_filter( 'woocommerce_checkout_posted_data', $fulfilment, 'set_type_in_posted_data' );
+		$this->loader->add_action( 'woocommerce_store_api_checkout_update_order_from_request', $fulfilment, 'set_type_on_block_order', 1, 1 );
+		$this->loader->add_filter( 'woocommerce_cart_needs_shipping', $fulfilment, 'cart_needs_shipping' );
+
 		// Render the same fields on the classic (shortcode) checkout
 		$this->loader->add_filter( 'woocommerce_checkout_fields', $plugin_public, 'pizzapilot_add_classic_checkout_fields' );
 
