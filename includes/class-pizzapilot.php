@@ -239,6 +239,14 @@ class Pizzapilot {
 		$this->loader->add_action( 'woocommerce_store_api_checkout_update_order_from_request', $fulfilment, 'set_type_on_block_order', 1, 1 );
 		$this->loader->add_filter( 'woocommerce_cart_needs_shipping', $fulfilment, 'cart_needs_shipping' );
 
+		// Follow the customer's choice, so a collection order is not charged for delivery.
+		$this->loader->add_action( 'woocommerce_before_checkout_form_cart_notices', $fulfilment, 'reset_type_on_classic_page' );
+		$this->loader->add_action( 'woocommerce_checkout_update_order_review', $fulfilment, 'read_type_from_order_review' );
+		$this->loader->add_action( 'woocommerce_before_checkout_process', $fulfilment, 'read_type_from_classic_order' );
+		$this->loader->add_filter( 'rest_request_before_callbacks', $fulfilment, 'read_type_from_block_request', 10, 3 );
+		$this->loader->add_action( 'woocommerce_before_calculate_totals', $fulfilment, 'remember_type', 1, 0 );
+		$this->loader->add_action( 'woocommerce_cart_emptied', $fulfilment, 'forget_type', 10, 0 );
+
 		// Render the same fields on the classic (shortcode) checkout
 		$this->loader->add_filter( 'woocommerce_checkout_fields', $plugin_public, 'pizzapilot_add_classic_checkout_fields' );
 

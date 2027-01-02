@@ -3,7 +3,7 @@ Contributors: erichmond
 Tags: woocommerce, delivery, time slots, pizza, ordering
 Requires at least: 6.3
 Tested up to: 7.2
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -86,6 +86,10 @@ Yes. PizzaPilot declares HPOS compatibility and uses WooCommerce order methods f
 
 == Changelog ==
 
+= 1.3.1 =
+* Fixed: on shops offering both delivery and collection, customers who chose Collect were still charged for delivery and asked for a shipping address. The total now updates as soon as they choose.
+* Fixed: on the classic (shortcode) checkout, the message saying whether you deliver to a postcode was hidden unless the customer ticked "Ship to a different address?". It now appears below the postcode being checked.
+
 = 1.3.0 =
 * New: slot dates and times follow the formats in Settings > General, with day and month names in your site's language. You can set different formats for PizzaPilot on the General tab.
 * Shops already using PizzaPilot keep their current wording after updating. To use the formats in Settings > General instead, clear Slot Date Format and Slot Time Format on the General tab.
@@ -151,6 +155,9 @@ Yes. PizzaPilot declares HPOS compatibility and uses WooCommerce order methods f
 * WooCommerce block and classic checkout support
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Customers who choose Collect are no longer charged for delivery.
 
 = 1.3.0 =
 Slot dates and times can now follow your site's own formats. Existing shops keep their current wording until you change it.
