@@ -115,7 +115,7 @@ class Pizzapilot_Settings {
 			array(
 				'id'      => 'pizzapilot-help-general',
 				'title'   => __( 'General', 'pizzapilot' ),
-				'content' => '<p>' . __( 'The General tab lets you enable or disable PizzaPilot. When disabled, the time slot selector and delivery radius checker will not appear at checkout.', 'pizzapilot' ) . '</p>',
+				'content' => '<p>' . __( 'The General tab sets whether you offer delivery, collection or both, and how slot dates and times are shown.', 'pizzapilot' ) . '</p>',
 			)
 		);
 
@@ -137,7 +137,7 @@ class Pizzapilot_Settings {
 			array(
 				'id'      => 'pizzapilot-help-advanced',
 				'title'   => __( 'Advanced', 'pizzapilot' ),
-				'content' => '<p>' . __( 'The Advanced tab shows features that can be unlocked with PizzaPilot Pro, including future date ordering, slot capacity limits, recurring slot templates, and interactive delivery maps.', 'pizzapilot' ) . '</p>',
+				'content' => '<p>' . __( 'The Advanced tab shows features that can be unlocked with PizzaPilot Pro, including future date ordering, slot capacity limits, and interactive delivery maps.', 'pizzapilot' ) . '</p>',
 			)
 		);
 
@@ -274,11 +274,30 @@ class Pizzapilot_Settings {
 		);
 
 		add_settings_field(
-			'pizzapilot_enabled',
-			esc_html__( 'Enable PizzaPilot', 'pizzapilot' ),
-			array( $this, 'enabled_callback' ),
+			'pizzapilot_fulfilment_mode',
+			esc_html__( 'Delivery or Collection', 'pizzapilot' ),
+			array( $this, 'fulfilment_mode_callback' ),
 			'pizzapilot-settings-general',
-			'pizzapilot_general'
+			'pizzapilot_general',
+			array( 'label_for' => 'pizzapilot_fulfilment_mode' )
+		);
+
+		add_settings_field(
+			'pizzapilot_slot_date_format',
+			esc_html__( 'Slot Date Format', 'pizzapilot' ),
+			array( $this, 'slot_date_format_callback' ),
+			'pizzapilot-settings-general',
+			'pizzapilot_general',
+			array( 'label_for' => 'pizzapilot_slot_date_format' )
+		);
+
+		add_settings_field(
+			'pizzapilot_slot_time_format',
+			esc_html__( 'Slot Time Format', 'pizzapilot' ),
+			array( $this, 'slot_time_format_callback' ),
+			'pizzapilot-settings-general',
+			'pizzapilot_general',
+			array( 'label_for' => 'pizzapilot_slot_time_format' )
 		);
 
 		// Delivery Settings Tab - Delivery configuration
@@ -387,14 +406,6 @@ class Pizzapilot_Settings {
 			);
 
 			add_settings_field(
-				'pizzapilot_recurring_slots_pro',
-				esc_html__( 'Auto-Generated Recurring Slots', 'pizzapilot' ),
-				array( $this, 'pro_recurring_slots_callback' ),
-				'pizzapilot-settings-advanced',
-				'pizzapilot_advanced'
-			);
-
-			add_settings_field(
 				'pizzapilot_delivery_maps_pro',
 				esc_html__( 'Interactive Delivery Maps', 'pizzapilot' ),
 				array( $this, 'pro_delivery_maps_callback' ),
@@ -421,10 +432,14 @@ class Pizzapilot_Settings {
 	 * @return array Sanitized settings
 	 */
 	public function sanitize_general_settings( $input ) {
-		$sanitized = array();
-		// For checkboxes, we need to explicitly check if the key exists in the input
-		// If it doesn't exist, it means the checkbox was unchecked
-		$sanitized['enabled'] = isset( $input['enabled'] ) ? true : false;
+		$sanitized                    = array();
+		$mode                         = isset( $input['fulfilment_mode'] ) ? sanitize_key( $input['fulfilment_mode'] ) : 'both';
+		$sanitized['fulfilment_mode'] = array_key_exists( $mode, Pizzapilot_Fulfilment::modes() ) ? $mode : 'both';
+
+		// Blank means "use the formats from Settings > General".
+		$sanitized['slot_date_format'] = isset( $input['slot_date_format'] ) ? sanitize_text_field( $input['slot_date_format'] ) : '';
+		$sanitized['slot_time_format'] = isset( $input['slot_time_format'] ) ? sanitize_text_field( $input['slot_time_format'] ) : '';
+
 		return $sanitized;
 	}
 
@@ -519,7 +534,7 @@ class Pizzapilot_Settings {
 	 */
 	public function get_setting( $key, $default_value = null ) {
 		// Determine which option group the key belongs to.
-		$general_keys  = array( 'enabled' );
+		$general_keys  = array( 'fulfilment_mode', 'slot_date_format', 'slot_time_format' );
 		$delivery_keys = array( 'radius_unit', 'delivery_postcode', 'delivery_radius', 'delivery_start_time', 'delivery_end_time' );
 		$advanced_keys = array( 'same_day_only' );
 
@@ -580,13 +595,68 @@ class Pizzapilot_Settings {
 	}
 
 	/**
-	 * Callback to render the Enable PizzaPilot checkbox.
+	 * Callback to render the Delivery or Collection select.
+	 *
+	 * @since    1.3.0
+	 * @return   void
 	 */
-	public function enabled_callback() {
-		$option = $this->get_setting( 'enabled', true );
-		// Use checked() with the actual boolean value
-		echo '<input type="checkbox" id="pizzapilot_enabled" name="pizzapilot_general_settings[enabled]" value="1"' . checked( true, $option, false ) . ' />';
-		echo '<label for="pizzapilot_enabled"> ' . esc_html__( 'Enable or disable the PizzaPilot plugin.', 'pizzapilot' ) . '</label>';
+	public function fulfilment_mode_callback() {
+		$option = $this->get_setting( 'fulfilment_mode', 'both' );
+
+		echo '<select id="pizzapilot_fulfilment_mode" name="pizzapilot_general_settings[fulfilment_mode]">';
+		foreach ( Pizzapilot_Fulfilment::modes() as $mode => $label ) {
+			echo '<option value="' . esc_attr( $mode ) . '"' . selected( $option, $mode, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select>';
+		echo '<p class="description">' . esc_html__( 'With only one on offer, customers are not asked to choose at checkout. Collection only also leaves out shipping addresses and shipping fees. Existing orders are not changed.', 'pizzapilot' ) . '</p>';
+	}
+
+	/**
+	 * Callback to render the Slot Date Format text input.
+	 *
+	 * @since    1.3.0
+	 * @return   void
+	 */
+	public function slot_date_format_callback() {
+		$this->render_slot_format_field( 'slot_date_format', (string) get_option( 'date_format' ) );
+	}
+
+	/**
+	 * Callback to render the Slot Time Format text input, with an example slot.
+	 *
+	 * @since    1.3.0
+	 * @return   void
+	 */
+	public function slot_time_format_callback() {
+		$this->render_slot_format_field( 'slot_time_format', (string) get_option( 'time_format' ) );
+
+		$start = date_create_immutable( 'today 17:30', wp_timezone() )->getTimestamp();
+
+		echo '<p class="description">';
+		/* translators: %s: an example delivery slot in the saved formats. */
+		echo esc_html( sprintf( __( 'With the saved formats, a slot looks like this: %s', 'pizzapilot' ), Pizzapilot_Slot_Format::slot( $start, $start + 30 * MINUTE_IN_SECONDS ) ) );
+		echo '<br>';
+		echo wp_kses_post(
+			sprintf(
+				/* translators: 1: opening link tag, 2: closing link tag. */
+				__( 'Leave both blank to use the formats in %1$sSettings &gt; General%2$s.', 'pizzapilot' ),
+				'<a href="' . esc_url( admin_url( 'options-general.php' ) ) . '">',
+				'</a>'
+			)
+		);
+		echo '</p>';
+	}
+
+	/**
+	 * Render a slot format text input.
+	 *
+	 * @since    1.3.0
+	 * @param    string $key         Key in the general settings.
+	 * @param    string $placeholder The WordPress format used when it is blank.
+	 * @return   void
+	 */
+	private function render_slot_format_field( $key, $placeholder ) {
+		echo '<input type="text" id="pizzapilot_' . esc_attr( $key ) . '" name="pizzapilot_general_settings[' . esc_attr( $key ) . ']" value="' . esc_attr( $this->get_setting( $key, '' ) ) . '" placeholder="' . esc_attr( $placeholder ) . '" class="small-text" style="width: 8em;" />';
 	}
 
 	/**
@@ -647,7 +717,7 @@ class Pizzapilot_Settings {
 			echo '<span class="pizzapilot-pro-tooltip">';
 			echo esc_html__( 'Pro: Custom time slots', 'pizzapilot' );
 			echo '<span class="pizzapilot-tooltip-text">';
-			echo esc_html__( 'With PizzaPilot Pro, create individual time slots with custom durations, day-specific schedules, and auto-recurring patterns.', 'pizzapilot' );
+			echo esc_html__( 'With PizzaPilot Pro, create time slots for each date, with your own start times and slot lengths.', 'pizzapilot' );
 			echo '</span></span> ';
 			echo wp_kses_post( $upgrade_message );
 			echo '</p>';
@@ -676,7 +746,7 @@ class Pizzapilot_Settings {
 			echo '<span class="pizzapilot-pro-tooltip">';
 			echo esc_html__( 'Pro: Custom time slots', 'pizzapilot' );
 			echo '<span class="pizzapilot-tooltip-text">';
-			echo esc_html__( 'With PizzaPilot Pro, create individual time slots with custom durations, day-specific schedules, and auto-recurring patterns.', 'pizzapilot' );
+			echo esc_html__( 'With PizzaPilot Pro, create time slots for each date, with your own start times and slot lengths.', 'pizzapilot' );
 			echo '</span></span> ';
 			echo wp_kses_post( $upgrade_message );
 			echo '</p>';
@@ -745,20 +815,7 @@ class Pizzapilot_Settings {
 	public function pro_slot_capacity_callback() {
 		$this->render_pro_feature_preview(
 			__( 'Set maximum orders or pizza quantities per time slot.', 'pizzapilot' ),
-			__( 'Slots auto-lock when capacity is reached. Separate limits for delivery vs collection.', 'pizzapilot' )
-		);
-	}
-
-	/**
-	 * Callback to render the Recurring Slots Pro feature description.
-	 *
-	 * @since    1.1.0
-	 * @return   void
-	 */
-	public function pro_recurring_slots_callback() {
-		$this->render_pro_feature_preview(
-			__( 'Define slot templates that auto-generate on a schedule.', 'pizzapilot' ),
-			__( 'Create recurring patterns like "Every Friday 5-8pm" with day-specific variations.', 'pizzapilot' )
+			__( 'Full slots are no longer offered at checkout.', 'pizzapilot' )
 		);
 	}
 
@@ -888,16 +945,7 @@ class Pizzapilot_Settings {
 				// Create unix timestamp key
 				$timestamp = $current->getTimestamp();
 
-				// Create formatted value: 'Tuesday 24th Jun from 9:30am to 10:30am'
-				$day_name             = $current->format( 'l' ); // Tuesday
-				$day_number           = $current->format( 'jS' ); // 24th
-				$month                = $current->format( 'M' ); // Jun
-				$start_time_formatted = $current->format( 'g:ia' ); // 9:30am
-				$end_time_formatted   = $slot_end->format( 'g:ia' ); // 10:00am
-
-				$value = sprintf( '%s %s %s from %s to %s', $day_name, $day_number, $month, $start_time_formatted, $end_time_formatted );
-
-				$slots[ $timestamp ] = $value;
+				$slots[ $timestamp ] = Pizzapilot_Slot_Format::slot( $timestamp, $slot_end->getTimestamp() );
 			}
 
 			$current->modify( '+30 minutes' );

@@ -22,6 +22,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 delete_option( 'pizzapilot_general_settings' );
 delete_option( 'pizzapilot_delivery_settings' );
 delete_option( 'pizzapilot_advanced_settings' );
+delete_option( 'pizzapilot_version' );
 
 // Drop the order slots table. DDL cannot be parameterised, but $wpdb->prefix
 // is a trusted core property and the table suffix is a hard-coded literal.

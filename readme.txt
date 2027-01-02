@@ -3,7 +3,7 @@ Contributors: erichmond
 Tags: woocommerce, delivery, time slots, pizza, ordering
 Requires at least: 6.3
 Tested up to: 7.2
-Stable tag: 1.2.7
+Stable tag: 1.3.0
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -24,7 +24,7 @@ PizzaPilot helps local pizzerias manage delivery and collection orders through W
 
 PizzaPilot uses the WooCommerce Additional Checkout Fields API for seamless integration with the checkout flow.
 
-**PizzaPilot Pro** extends the free version with future date ordering, slot capacity limits, recurring slot templates, interactive Mapbox delivery maps with What3Words, drag-and-drop kitchen UI, and more. [Learn more](https://pizzapilotpro.com/downloads/pizzapilotpro/).
+**PizzaPilot Pro** extends the free version with ordering up to six days ahead, slot capacity limits, a checkout map pin with What3Words, a drag-and-drop kitchen board and a Deliveries page for drivers. [Learn more](https://pizzapilotpro.com/downloads/pizzapilotpro/).
 
 == External Services ==
 
@@ -86,6 +86,15 @@ Yes. PizzaPilot declares HPOS compatibility and uses WooCommerce order methods f
 
 == Changelog ==
 
+= 1.3.0 =
+* New: slot dates and times follow the formats in Settings > General, with day and month names in your site's language. You can set different formats for PizzaPilot on the General tab.
+* Shops already using PizzaPilot keep their current wording after updating. To use the formats in Settings > General instead, clear Slot Date Format and Slot Time Format on the General tab.
+* New: Delivery or Collection setting on the General tab. Shops can offer both (as now), delivery only or collection only. With only one, customers are not asked to choose, and collection only leaves out shipping addresses and shipping fees.
+* Changed: the message for postcodes outside the delivery area now names the option as it appears at checkout ("Collect"), and no longer shows stray `&quot;` characters on the Checkout block.
+* Removed: the Enable PizzaPilot tick box, which had no effect. To switch PizzaPilot off, deactivate the plugin.
+* New: `pizzapilot_slot_label` and `pizzapilot_slot_end` filters.
+* Changed: the readme, settings and Upgrade to Pro page now list only the features PizzaPilot Pro has today.
+
 = 1.2.7 =
 * Fixed: orders placed on the classic (shortcode) checkout did not show the delivery option or time in order emails, on the order confirmation page or under My Account. They now appear in all three, for existing orders too.
 * Fixed: for orders placed on the Checkout block, emails and order pages showed the delivery time as a number once the slot was no longer on offer. They now show the time the customer chose.
@@ -142,6 +151,9 @@ Yes. PizzaPilot declares HPOS compatibility and uses WooCommerce order methods f
 * WooCommerce block and classic checkout support
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Slot dates and times can now follow your site's own formats. Existing shops keep their current wording until you change it.
 
 = 1.2.7 =
 Order emails now always show the delivery option and time, including for classic checkout orders.

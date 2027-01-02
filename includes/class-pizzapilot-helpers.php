@@ -88,10 +88,79 @@ class Pizzapilot_Helpers {
 	}
 
 	/**
+	 * Get when a slot ends.
+	 *
+	 * @since    1.3.0
+	 * @param    int $start Slot start timestamp.
+	 * @return   int        Slot end timestamp.
+	 */
+	public static function get_slot_end( $start ) {
+		/**
+		 * Filters when a slot ends.
+		 *
+		 * @since 1.3.0
+		 * @param int $end   End timestamp. Default: 30 minutes after the start.
+		 * @param int $start Start timestamp.
+		 */
+		return (int) apply_filters( 'pizzapilot_slot_end', $start + 30 * MINUTE_IN_SECONDS, $start );
+	}
+
+	/**
+	 * Get when an order's delivery slot ends.
+	 *
+	 * @since    1.3.0
+	 * @param    WC_Order $order The order.
+	 * @return   int             Unix timestamp, or 0 when the order has no slot.
+	 */
+	public static function get_order_delivery_end( $order ) {
+		$start = self::get_order_delivery_time( $order );
+		$end   = (int) $order->get_meta( '_pizzapilot_delivery_end', true );
+
+		if ( ! $start ) {
+			return 0;
+		}
+
+		return $end > $start ? $end : self::get_slot_end( $start );
+	}
+
+	/**
+	 * Save an order's delivery slot on the order. Does not save the order.
+	 *
+	 * The timestamps are what is shown later, in the format set at the time.
+	 * The label is a record of what the customer was shown.
+	 *
+	 * @since    1.3.0
+	 * @param    WC_Order $order The order.
+	 * @param    int      $start Slot start timestamp.
+	 * @return   void
+	 */
+	public static function set_order_delivery_slot( $order, $start ) {
+		$order->update_meta_data( '_pizzapilot_delivery_time', $start );
+
+		// Pro before 1.5.0 has slots of any length but does not say when they end.
+		// Keep the label the customer picked, which is right, and save no end time.
+		if ( class_exists( 'Pizzapilot_Pro' ) && ! has_filter( 'pizzapilot_slot_end' ) ) {
+			$settings = new Pizzapilot_Settings( PIZZAPILOT_NAME, PIZZAPILOT_VERSION );
+			$slots    = $settings->get_formatted_delivery_slots();
+
+			if ( isset( $slots[ $start ] ) ) {
+				$order->update_meta_data( '_pizzapilot_delivery_time_formatted', $slots[ $start ] );
+			}
+
+			return;
+		}
+
+		$end = self::get_slot_end( $start );
+
+		$order->update_meta_data( '_pizzapilot_delivery_end', $end );
+		$order->update_meta_data( '_pizzapilot_delivery_time_formatted', Pizzapilot_Slot_Format::slot( $start, $end, 'order' ) );
+	}
+
+	/**
 	 * Get an order's delivery slot as text.
 	 *
-	 * Uses the label the customer chose at checkout. Orders without one get the
-	 * slot's start in the site's own date and time formats.
+	 * Orders placed before 1.3.0 have no saved end time, so they keep the label
+	 * they were placed with.
 	 *
 	 * @since    1.2.7
 	 * @param    WC_Order $order The order.
@@ -100,12 +169,12 @@ class Pizzapilot_Helpers {
 	public static function get_order_delivery_time_label( $order ) {
 		$label = (string) $order->get_meta( '_pizzapilot_delivery_time_formatted', true );
 
-		if ( '' !== $label ) {
+		if ( '' !== $label && ! $order->get_meta( '_pizzapilot_delivery_end', true ) ) {
 			return $label;
 		}
 
-		$delivery_time = self::get_order_delivery_time( $order );
+		$start = self::get_order_delivery_time( $order );
 
-		return $delivery_time ? (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $delivery_time ) : '';
+		return $start ? Pizzapilot_Slot_Format::slot( $start, self::get_order_delivery_end( $order ), 'order' ) : '';
 	}
 }

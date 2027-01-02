@@ -197,16 +197,11 @@ class Pizzapilot_Order_Display {
 		$time    = Pizzapilot_Helpers::get_order_delivery_time_label( $order );
 
 		if ( '' !== $type ) {
-			$types = array(
-				'delivery' => __( 'Delivery', 'pizzapilot' ),
-				'collect'  => __( 'Collect', 'pizzapilot' ),
-			);
-
-			$details[ __( 'Delivery Options', 'pizzapilot' ) ] = $types[ $type ] ?? $type;
+			$details[ Pizzapilot_Fulfilment::type_heading() ] = Pizzapilot_Fulfilment::type_label( $type );
 		}
 
 		if ( '' !== $time ) {
-			$details[ __( 'Delivery Time', 'pizzapilot' ) ] = $time;
+			$details[ Pizzapilot_Fulfilment::time_heading( $type ) ] = $time;
 		}
 
 		return $details;
@@ -255,6 +250,33 @@ class Pizzapilot_Order_Display {
 		$field['options'] = $options;
 
 		$checkout_fields->deregister_checkout_field( self::TIME_FIELD );
+
+		$type = Pizzapilot_Helpers::get_order_delivery_type( $order );
+
+		// The checkout has no type field when the shop offers only one, but orders still show it.
+		if ( Pizzapilot_Fulfilment::only_type() && '' !== $type ) {
+			$field['label'] = Pizzapilot_Fulfilment::time_heading( $type );
+
+			if ( isset( $fields[ Pizzapilot_Fulfilment::TYPE_FIELD ] ) ) {
+				$checkout_fields->deregister_checkout_field( Pizzapilot_Fulfilment::TYPE_FIELD );
+			}
+
+			$checkout_fields->register_checkout_field(
+				array(
+					'id'       => Pizzapilot_Fulfilment::TYPE_FIELD,
+					'label'    => Pizzapilot_Fulfilment::type_heading(),
+					'location' => 'order',
+					'type'     => 'select',
+					'options'  => array(
+						array(
+							'value' => $type,
+							'label' => Pizzapilot_Fulfilment::type_label( $type ),
+						),
+					),
+				)
+			);
+		}
+
 		$checkout_fields->register_checkout_field( $field );
 	}
 }

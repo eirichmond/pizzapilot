@@ -118,11 +118,13 @@ class Pizzapilot_Delivery_Checker {
 					'eligible' => false,
 					'distance' => $distance,
 					'unit'     => $radius_unit,
-					'message'  => sprintf(
-					/* translators: 1: distance, 2: unit (km/miles) */
-						__( 'Sorry, your postcode is outside our delivery area (approximately %1$s %2$s away). Please select "Collection" instead.', 'pizzapilot' ),
-						number_format( $distance, 1 ),
-						$radius_unit
+					'message'  => Pizzapilot_Fulfilment::suggest_collection(
+						sprintf(
+							/* translators: 1: distance, 2: unit (km/miles) */
+							__( 'Sorry, your postcode is outside our delivery area (approximately %1$s %2$s away).', 'pizzapilot' ),
+							number_format( $distance, 1 ),
+							$radius_unit
+						)
 					),
 				)
 			);
@@ -324,10 +326,12 @@ class Pizzapilot_Delivery_Checker {
 		if ( $distance > $max_radius ) {
 			$errors->add(
 				'postcode_out_of_range',
-				sprintf(
-					/* translators: %s: postcode */
-					__( 'Sorry, we cannot deliver to postcode %s. Please select "Collection" instead.', 'pizzapilot' ),
-					esc_html( $customer_postcode )
+				Pizzapilot_Fulfilment::suggest_collection(
+					sprintf(
+						/* translators: %s: postcode */
+						__( 'Sorry, we cannot deliver to postcode %s.', 'pizzapilot' ),
+						esc_html( $customer_postcode )
+					)
 				)
 			);
 		}
@@ -396,10 +400,14 @@ class Pizzapilot_Delivery_Checker {
 		// Check if within radius
 		if ( $distance > $max_radius ) {
 			throw new Exception(
-				sprintf(
-					/* translators: %s: postcode */
-					esc_html__( 'Sorry, we cannot deliver to postcode %s. Please select "Collection" instead.', 'pizzapilot' ),
-					esc_html( $customer_postcode )
+				esc_html(
+					Pizzapilot_Fulfilment::suggest_collection(
+						sprintf(
+							/* translators: %s: postcode */
+							__( 'Sorry, we cannot deliver to postcode %s.', 'pizzapilot' ),
+							$customer_postcode
+						)
+					)
 				)
 			);
 		}

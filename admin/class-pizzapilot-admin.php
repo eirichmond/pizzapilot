@@ -129,58 +129,15 @@ class Pizzapilot_Admin {
 
 		if ( ! empty( $delivery_type ) ) {
 			echo '<p><strong>' . esc_html__( 'Delivery Type:', 'pizzapilot' ) . '</strong> ';
-			echo esc_html( ucfirst( $delivery_type ) ) . '</p>';
+			echo esc_html( Pizzapilot_Fulfilment::type_label( $delivery_type ) ) . '</p>';
 		}
 
 		if ( ! empty( $delivery_time ) ) {
-			// Convert timestamp to readable format
-			$formatted_time = $this->format_delivery_time( $delivery_time );
-
-			echo '<p><strong>' . esc_html__( 'Delivery Time:', 'pizzapilot' ) . '</strong> ';
-			echo esc_html( $formatted_time ) . '</p>';
+			echo '<p><strong>' . esc_html( Pizzapilot_Fulfilment::time_heading( $delivery_type ) ) . ':</strong> ';
+			echo esc_html( Pizzapilot_Helpers::get_order_delivery_time_label( $order ) ) . '</p>';
 		}
 
 		echo '</div>';
-	}
-
-	/**
-	 * Format delivery time timestamp into human-readable format.
-	 *
-	 * Converts unix timestamp to formatted date and time string.
-	 *
-	 * @since    1.0.0
-	 * @param    int    $timestamp    Unix timestamp of the delivery slot.
-	 * @return   string               Formatted delivery time string.
-	 */
-	private function format_delivery_time( $timestamp ) {
-		if ( empty( $timestamp ) || ! is_numeric( $timestamp ) ) {
-			return __( 'Not set', 'pizzapilot' );
-		}
-
-		// Get WordPress timezone
-		$timezone = wp_timezone();
-		$datetime = new DateTime( '@' . $timestamp );
-		$datetime->setTimezone( $timezone );
-
-		// Calculate slot end time (30 minutes later)
-		$end_datetime = clone $datetime;
-		$end_datetime->modify( '+30 minutes' );
-
-		// Format: "Tuesday 24th Jun from 9:30am to 10:00am"
-		$day_name   = $datetime->format( 'l' );
-		$day_number = $datetime->format( 'jS' );
-		$month      = $datetime->format( 'M' );
-		$start_time = $datetime->format( 'g:ia' );
-		$end_time   = $end_datetime->format( 'g:ia' );
-
-		return sprintf(
-			'%s %s %s from %s to %s',
-			$day_name,
-			$day_number,
-			$month,
-			$start_time,
-			$end_time
-		);
 	}
 
 	/**
@@ -314,20 +271,11 @@ class Pizzapilot_Admin {
 			return;
 		}
 
-		// Convert timestamp to short format
-		$timezone = wp_timezone();
-		$datetime = new DateTime( '@' . $delivery_time );
-		$datetime->setTimezone( $timezone );
-
-		$end_datetime = clone $datetime;
-		$end_datetime->modify( '+30 minutes' );
-
 		// Short format: "2:00pm-2:30pm"
 		$display = sprintf(
-			'<strong>%s</strong><br><small>%s - %s</small>',
-			esc_html( ucfirst( $delivery_type ) ),
-			esc_html( $datetime->format( 'g:ia' ) ),
-			esc_html( $end_datetime->format( 'g:ia' ) )
+			'<strong>%s</strong><br><small>%s</small>',
+			esc_html( Pizzapilot_Fulfilment::type_label( $delivery_type ) ),
+			esc_html( Pizzapilot_Slot_Format::times( $delivery_time, Pizzapilot_Helpers::get_order_delivery_end( $order ), 'orders_list' ) )
 		);
 
 		echo wp_kses_post( $display );

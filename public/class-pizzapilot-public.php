@@ -106,8 +106,9 @@ class Pizzapilot_Public {
 			'pizzapilot-postcode-api',
 			'pizzapilotPublic',
 			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'pizzapilot_postcode_check' ),
+				'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+				'nonce'    => wp_create_nonce( 'pizzapilot_postcode_check' ),
+				'onlyType' => Pizzapilot_Fulfilment::only_type(),
 			)
 		);
 
@@ -196,35 +197,38 @@ class Pizzapilot_Public {
 		if ( empty( $options ) ) {
 			$options[] = array(
 				'value' => '',
-				'label' => __( 'No delivery times are currently available', 'pizzapilot' ),
+				'label' => Pizzapilot_Fulfilment::no_times_label(),
+			);
+		}
+
+		// Nothing to choose when the shop offers only one.
+		if ( ! Pizzapilot_Fulfilment::only_type() ) {
+			woocommerce_register_additional_checkout_field(
+				array(
+					'id'          => 'pizzapilot/delivery-type',
+					'label'       => __( 'Delivery Options', 'pizzapilot' ),
+					'location'    => 'order',
+					'type'        => 'select',
+					'required'    => true,
+					'placeholder' => __( 'Select a delivery type', 'pizzapilot' ),
+					'options'     => array(
+						array(
+							'value' => 'delivery',
+							'label' => __( 'Delivery', 'pizzapilot' ),
+						),
+						array(
+							'value' => 'collect',
+							'label' => __( 'Collect', 'pizzapilot' ),
+						),
+					),
+				)
 			);
 		}
 
 		woocommerce_register_additional_checkout_field(
 			array(
-				'id'          => 'pizzapilot/delivery-type',
-				'label'       => __( 'Delivery Options', 'pizzapilot' ),
-				'location'    => 'order',
-				'type'        => 'select',
-				'required'    => true,
-				'placeholder' => __( 'Select a delivery type', 'pizzapilot' ),
-				'options'     => array(
-					array(
-						'value' => 'delivery',
-						'label' => __( 'Delivery', 'pizzapilot' ),
-					),
-					array(
-						'value' => 'collect',
-						'label' => __( 'Collect', 'pizzapilot' ),
-					),
-				),
-			)
-		);
-
-		woocommerce_register_additional_checkout_field(
-			array(
 				'id'          => 'pizzapilot/delivery-time',
-				'label'       => __( 'Delivery Time', 'pizzapilot' ),
+				'label'       => Pizzapilot_Fulfilment::time_heading( Pizzapilot_Fulfilment::only_type() ),
 				'location'    => 'order',
 				'type'        => 'select',
 				'required'    => true,
@@ -252,27 +256,29 @@ class Pizzapilot_Public {
 		$slots    = $settings->get_formatted_delivery_slots();
 
 		if ( empty( $slots ) ) {
-			$time_options = array( '' => __( 'No delivery times are currently available', 'pizzapilot' ) );
+			$time_options = array( '' => Pizzapilot_Fulfilment::no_times_label() );
 		} else {
 			$time_options = array( '' => __( 'Select a time', 'pizzapilot' ) ) + $slots;
 		}
 
-		$fields['order']['pizzapilot/delivery-type'] = array(
-			'type'     => 'select',
-			'label'    => __( 'Delivery Options', 'pizzapilot' ),
-			'required' => true,
-			'class'    => array( 'form-row-wide' ),
-			'priority' => 5,
-			'options'  => array(
-				''         => __( 'Select a delivery type', 'pizzapilot' ),
-				'delivery' => __( 'Delivery', 'pizzapilot' ),
-				'collect'  => __( 'Collect', 'pizzapilot' ),
-			),
-		);
+		if ( ! Pizzapilot_Fulfilment::only_type() ) {
+			$fields['order']['pizzapilot/delivery-type'] = array(
+				'type'     => 'select',
+				'label'    => __( 'Delivery Options', 'pizzapilot' ),
+				'required' => true,
+				'class'    => array( 'form-row-wide' ),
+				'priority' => 5,
+				'options'  => array(
+					''         => __( 'Select a delivery type', 'pizzapilot' ),
+					'delivery' => __( 'Delivery', 'pizzapilot' ),
+					'collect'  => __( 'Collect', 'pizzapilot' ),
+				),
+			);
+		}
 
 		$fields['order']['pizzapilot/delivery-time'] = array(
 			'type'     => 'select',
-			'label'    => __( 'Delivery Time', 'pizzapilot' ),
+			'label'    => Pizzapilot_Fulfilment::time_heading( Pizzapilot_Fulfilment::only_type() ),
 			'required' => true,
 			'class'    => array( 'form-row-wide' ),
 			'priority' => 6,
@@ -333,21 +339,17 @@ class Pizzapilot_Public {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce handles nonce.
 		$delivery_time = isset( $_POST['pizzapilot/delivery-time'] ) ? absint( $_POST['pizzapilot/delivery-time'] ) : 0;
 
+		if ( Pizzapilot_Fulfilment::only_type() ) {
+			$delivery_type = Pizzapilot_Fulfilment::only_type();
+		}
+
 		// Save to order meta (HPOS-safe)
 		if ( ! empty( $delivery_type ) ) {
 			$order->update_meta_data( '_pizzapilot_delivery_type', $delivery_type );
 		}
 
 		if ( ! empty( $delivery_time ) ) {
-			$order->update_meta_data( '_pizzapilot_delivery_time', $delivery_time );
-
-			// Get the formatted slot label for display
-			$settings        = new Pizzapilot_Settings( PIZZAPILOT_NAME, PIZZAPILOT_VERSION );
-			$available_slots = $settings->get_formatted_delivery_slots();
-
-			if ( isset( $available_slots[ $delivery_time ] ) ) {
-				$order->update_meta_data( '_pizzapilot_delivery_time_formatted', $available_slots[ $delivery_time ] );
-			}
+			Pizzapilot_Helpers::set_order_delivery_slot( $order, (int) $delivery_time );
 		}
 
 		$order->save();
@@ -393,15 +395,7 @@ class Pizzapilot_Public {
 		}
 
 		if ( ! empty( $delivery_time ) ) {
-			$order->update_meta_data( '_pizzapilot_delivery_time', $delivery_time );
-
-			// Get the formatted slot label for display
-			$settings        = new Pizzapilot_Settings( PIZZAPILOT_NAME, PIZZAPILOT_VERSION );
-			$available_slots = $settings->get_formatted_delivery_slots();
-
-			if ( isset( $available_slots[ $delivery_time ] ) ) {
-				$order->update_meta_data( '_pizzapilot_delivery_time_formatted', $available_slots[ $delivery_time ] );
-			}
+			Pizzapilot_Helpers::set_order_delivery_slot( $order, (int) $delivery_time );
 		}
 
 		$order->save();

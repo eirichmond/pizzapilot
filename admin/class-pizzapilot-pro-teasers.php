@@ -174,7 +174,7 @@ class PizzaPilot_Pro_Teasers {
 			array(
 				'name' => __( 'Time Slot Scheduling', 'pizzapilot' ),
 				'free' => __( 'Same-day only', 'pizzapilot' ),
-				'pro'  => __( 'Future dates, auto-generation, recurring', 'pizzapilot' ),
+				'pro'  => __( 'Today and the next six days, with slots you create in bulk', 'pizzapilot' ),
 			),
 			array(
 				'name' => __( 'Slot Capacity', 'pizzapilot' ),
@@ -184,7 +184,7 @@ class PizzaPilot_Pro_Teasers {
 			array(
 				'name' => __( 'Delivery Radius', 'pizzapilot' ),
 				'free' => __( 'Single postcode, fixed radius', 'pizzapilot' ),
-				'pro'  => __( 'Multiple origins, variable radii, overrides', 'pizzapilot' ),
+				'pro'  => __( 'Measured from the pin the customer places on the map', 'pizzapilot' ),
 			),
 			array(
 				'name' => __( 'Geocoding', 'pizzapilot' ),
@@ -205,11 +205,6 @@ class PizzaPilot_Pro_Teasers {
 				'name' => __( 'Driver Tools', 'pizzapilot' ),
 				'free' => '—',
 				'pro'  => __( 'Delivery interface with maps and navigation', 'pizzapilot' ),
-			),
-			array(
-				'name' => __( 'Notifications', 'pizzapilot' ),
-				'free' => '—',
-				'pro'  => __( 'SMS and email order updates', 'pizzapilot' ),
 			),
 		);
 	}
