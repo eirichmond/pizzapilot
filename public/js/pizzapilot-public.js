@@ -11,27 +11,42 @@
 		var $messageContainer = null;
 		var checkTimeout = null;
 
-		// Create message container if it doesn't exist
-		function createMessageContainer() {
-			if ($messageContainer) {
+		// The postcode we would deliver to: shipping only when a different address is asked for.
+		function getPostcodeField() {
+			var $shipping = $('#shipping_postcode');
+
+			if ($shipping.length && $('#ship-to-different-address-checkbox').is(':checked')) {
+				return $shipping;
+			}
+
+			return $('#billing_postcode');
+		}
+
+		// Put the message below the postcode it is about.
+		function placeMessageContainer() {
+			var $target = getPostcodeField().closest('.form-row');
+
+			if (!$target.length) {
 				return;
 			}
 
-			// Try to find shipping postcode field first, then billing
-			var $targetField = $('#shipping_postcode_field');
-			if (!$targetField.length) {
-				$targetField = $('#billing_postcode_field');
+			if (!$messageContainer) {
+				$messageContainer = $('<div id="pizzapilot-postcode-message" class="woocommerce-info"></div>').hide();
 			}
 
-			if ($targetField.length) {
-				$messageContainer = $('<div id="pizzapilot-postcode-message" class="woocommerce-info"></div>').hide();
-				$targetField.after($messageContainer);
+			if (!$target.next().is($messageContainer)) {
+				$target.after($messageContainer);
 			}
 		}
 
 		// Get current postcode value
 		function getCurrentPostcode() {
-			return $('#shipping_postcode').val() || $('#billing_postcode').val();
+			return getPostcodeField().val();
+		}
+
+		// Collection needs no delivery address.
+		function toggleShippingFields() {
+			$('.woocommerce-shipping-fields').toggle(getCurrentDeliveryType() !== 'collect');
 		}
 
 		// Get current delivery type
@@ -65,7 +80,7 @@
 
 		// Show message
 		function showMessage(message, type) {
-			createMessageContainer();
+			placeMessageContainer();
 			if ($messageContainer) {
 				$messageContainer.removeClass('woocommerce-info woocommerce-message woocommerce-error');
 
@@ -111,12 +126,22 @@
 
 		// Attach event handlers using event delegation for dynamic content
 		$(document.body).on('input change blur', '#shipping_postcode, #billing_postcode', function() {
-			handlePostcodeChange($(this).val());
+			handlePostcodeChange(getCurrentPostcode());
+		});
+
+		// A different address can have a different postcode
+		$(document.body).on('change', '#ship-to-different-address-checkbox', function() {
+			handlePostcodeChange(getCurrentPostcode());
 		});
 
 		// Check postcode when delivery type changes
 		$(document.body).on('change', 'select[name="pizzapilot/delivery-type"]', function() {
 			var deliveryType = $(this).val();
+
+			toggleShippingFields();
+
+			// Collection is not charged for delivery, so refresh the totals
+			$(document.body).trigger('update_checkout');
 
 			if (deliveryType === 'delivery') {
 				var postcode = getCurrentPostcode();
@@ -151,6 +176,9 @@
 
 		// Initial check on page load
 		setTimeout(function() {
+			// The browser may have restored an earlier choice
+			toggleShippingFields();
+
 			if (getCurrentDeliveryType() === 'delivery') {
 				var initialPostcode = getCurrentPostcode();
 				if (initialPostcode) {

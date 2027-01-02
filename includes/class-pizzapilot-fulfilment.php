@@ -38,6 +38,22 @@ class Pizzapilot_Fulfilment {
 	const TYPE_FIELD = 'pizzapilot/delivery-type';
 
 	/**
+	 * Where the customer's choice is kept in the WooCommerce session.
+	 *
+	 * @since    1.3.1
+	 * @var      string
+	 */
+	const SESSION_KEY = 'pizzapilot_delivery_type';
+
+	/**
+	 * The delivery type sent with this request. Null when none was sent.
+	 *
+	 * @since    1.3.1
+	 * @var      string|null
+	 */
+	private static $requested_type = null;
+
+	/**
 	 * The modes a shop can pick from.
 	 *
 	 * @since    1.3.0
@@ -62,6 +78,40 @@ class Pizzapilot_Fulfilment {
 		$mode     = is_array( $settings ) && isset( $settings['fulfilment_mode'] ) ? $settings['fulfilment_mode'] : 'both';
 
 		return in_array( $mode, array( 'delivery', 'collect' ), true ) ? $mode : '';
+	}
+
+	/**
+	 * The delivery type for the current checkout.
+	 *
+	 * What this request sent comes before the session, so an order is always
+	 * priced on the type it is placed with.
+	 *
+	 * @since    1.3.1
+	 * @return   string "delivery" or "collect". Empty until the customer chooses.
+	 */
+	public static function current_type() {
+		$only_type = self::only_type();
+
+		if ( $only_type ) {
+			return $only_type;
+		}
+
+		if ( null !== self::$requested_type ) {
+			return self::$requested_type;
+		}
+
+		return WC()->session ? (string) WC()->session->get( self::SESSION_KEY, '' ) : '';
+	}
+
+	/**
+	 * Note the delivery type sent with this request.
+	 *
+	 * @since    1.3.1
+	 * @param    mixed $type The value sent.
+	 * @return   void
+	 */
+	private static function set_requested_type( $type ) {
+		self::$requested_type = in_array( $type, array( 'delivery', 'collect' ), true ) ? $type : '';
 	}
 
 	/**
@@ -164,13 +214,96 @@ class Pizzapilot_Fulfilment {
 	}
 
 	/**
-	 * Leave shipping addresses and fees out of a collection-only checkout.
+	 * Start the classic checkout page with nothing chosen, as its field does.
+	 *
+	 * @since    1.3.1
+	 * @return   void
+	 */
+	public function reset_type_on_classic_page() {
+		self::set_requested_type( '' );
+	}
+
+	/**
+	 * Read the type when the classic checkout refreshes its totals.
+	 *
+	 * @since    1.3.1
+	 * @param    string $post_data The checkout form, URL encoded.
+	 * @return   void
+	 */
+	public function read_type_from_order_review( $post_data ) {
+		wp_parse_str( $post_data, $data );
+		self::set_requested_type( isset( $data[ self::TYPE_FIELD ] ) ? $data[ self::TYPE_FIELD ] : '' );
+	}
+
+	/**
+	 * Read the type when an order is placed on the classic checkout.
+	 *
+	 * @since    1.3.1
+	 * @return   void
+	 */
+	public function read_type_from_classic_order() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the nonce before this action.
+		self::set_requested_type( isset( $_POST[ self::TYPE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::TYPE_FIELD ] ) ) : '' );
+	}
+
+	/**
+	 * Read the type from the Checkout block, as the form is filled in and when the order is placed.
+	 *
+	 * Runs before WooCommerce handles the request, because it asks whether the
+	 * cart needs shipping while validating it.
+	 *
+	 * @since    1.3.1
+	 * @param    mixed           $response The response so far. Not changed.
+	 * @param    array           $handler  The route's handler. Not used.
+	 * @param    WP_REST_Request $request  The request.
+	 * @return   mixed
+	 */
+	public function read_type_from_block_request( $response, $handler, $request ) {
+		if ( 'GET' !== $request->get_method() && preg_match( '#^/wc/store(/v1)?/checkout$#', $request->get_route() ) ) {
+			$fields = $request->get_param( 'additional_fields' );
+
+			if ( is_array( $fields ) && isset( $fields[ self::TYPE_FIELD ] ) ) {
+				self::set_requested_type( $fields[ self::TYPE_FIELD ] );
+			}
+		}
+
+		return $response;
+	}
+
+	/**
+	 * Keep the type for later requests, such as loading the cart.
+	 *
+	 * @since    1.3.1
+	 * @return   void
+	 */
+	public function remember_type() {
+		if ( null !== self::$requested_type && WC()->session ) {
+			WC()->session->set( self::SESSION_KEY, self::$requested_type );
+		}
+	}
+
+	/**
+	 * Forget the type with the cart, so the next order starts afresh.
+	 *
+	 * @since    1.3.1
+	 * @return   void
+	 */
+	public function forget_type() {
+		self::$requested_type = null;
+
+		if ( WC()->session ) {
+			WC()->session->set( self::SESSION_KEY, null );
+		}
+	}
+
+	/**
+	 * Leave shipping addresses and fees out when the order is for collection.
 	 *
 	 * @since    1.3.0
 	 * @param    bool $needs_shipping Whether the cart needs shipping.
 	 * @return   bool
 	 */
 	public function cart_needs_shipping( $needs_shipping ) {
-		return 'collect' === self::only_type() ? false : $needs_shipping;
+		return 'collect' === self::current_type() ? false : $needs_shipping;
 	}
 }
